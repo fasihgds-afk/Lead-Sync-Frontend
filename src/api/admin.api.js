@@ -136,6 +136,21 @@ export const adminAPI = {
     return response.data;
   },
 
+  getAllUsers: async () => {
+    const response = await axiosInstance.get('/api/superadmin/users');
+    return response.data;
+  },
+
+  blockUser: async (userId) => {
+    const response = await axiosInstance.patch(`/api/superadmin/users/${userId}/block`);
+    return response.data;
+  },
+
+  unblockUser: async (userId) => {
+    const response = await axiosInstance.patch(`/api/superadmin/users/${userId}/unblock`);
+    return response.data;
+  },
+
   // --- Debug Utilities ---
   getStagesDebug: async () => {
     const response = await axiosInstance.get('/api/superadmin/leads', {
