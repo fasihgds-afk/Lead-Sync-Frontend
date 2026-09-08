@@ -1,7 +1,15 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLeadManager } from '../hooks/useLeadManager';
 import { useLeadFilters } from '../hooks/useLeadFilters';
-import SharedLoader from '../../../components/SharedLoader';
+import {
+    FiUsers,
+    FiAlertCircle,
+    FiInbox,
+    FiRefreshCw,
+    FiMail,
+    FiPhone,
+    FiCheckCircle,
+} from 'react-icons/fi';
 
 // Components
 import LeadFilters from '../components/LeadFilters';
@@ -270,155 +278,158 @@ export default function LeadQualifierLeads() {
         };
     }, []);
 
-    if (loading && leads.length === 0) return <SharedLoader />;
-
     return (
         <div className="p-4 md:p-6 space-y-6 max-w-[1600px] mx-auto animate-fadeIn min-h-screen">
-            {/* Error Notification */}
-            {error && (
-                <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-500 text-xs font-bold animate-fadeIn">
-                    ⚠ {error}
+            {/* ── Header Card ── */}
+            <div className="bg-[var(--bg-secondary)] border border-black/10 rounded-2xl p-6 shadow-xl">
+                {/* Row 1 — icon + title + refresh */}
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="p-3.5 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg shadow-emerald-500/20 text-white flex-shrink-0">
+                            <FiUsers className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black tracking-tight text-[var(--text-primary)]">
+                                All Leads
+                                <span className="ml-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 align-middle">
+                                    {total || 0}
+                                </span>
+                            </h1>
+                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                                Browse, filter and manage all your assigned leads
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={refreshLeads}
+                        disabled={refreshing}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/5 hover:bg-black/10 text-xs font-bold text-[var(--text-secondary)] transition-all disabled:opacity-50"
+                    >
+                        <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                        {refreshing ? 'Refreshing…' : 'Refresh'}
+                    </button>
                 </div>
-            )}
 
-            {/* Header Section */}
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-[32px] p-4 md:p-6 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent-primary)] opacity-5 rounded-full blur-[100px] -mr-32 -mt-32" />
+                {/* Row 2 — action buttons + filters */}
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={handleCopyAllEmails}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        title="Copy all ACTIVE emails on this page"
+                    >
+                        <FiMail className="w-3.5 h-3.5" />
+                        Copy Active Emails
+                    </button>
 
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 w-full lg:w-auto">
-                        <div className="flex items-center gap-4">
-                            <div className="flex items-center justify-center w-12 h-12 bg-[var(--accent-primary)]/10 rounded-2xl text-[var(--accent-primary)] shadow-inner border border-[var(--accent-primary)]/20">
-                                <div className="flex flex-col items-center justify-center">
-                                    <span className="text-[10px] font-black leading-none uppercase mb-0.5 opacity-60 tracking-tighter">AL</span>
-                                    <span className="text-base font-black leading-none">{total || 0}</span>
-                                </div>
-                            </div>
-                            <h1 className="text-xl md:text-2xl font-black text-[var(--text-primary)] tracking-tight whitespace-nowrap">All Leads</h1>
-                        </div>
+                    <button
+                        type="button"
+                        onClick={handleCopyPrimaryNumbers}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        title="Copy primary phone numbers"
+                    >
+                        <FiPhone className="w-3.5 h-3.5" />
+                        Copy Primary
+                    </button>
 
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    refreshLeads();
-                                }}
-                                disabled={refreshing}
-                                className={`flex items-center gap-2 px-3 py-2.5 border rounded-xl transition-all shadow-sm group cursor-pointer relative z-10 ${refreshing
-                                    ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] opacity-75 cursor-not-allowed'
-                                    : 'bg-[var(--bg-tertiary)]/40 border-[var(--border-primary)] text-[var(--accent-primary)] hover:bg-emerald-500 hover:text-white hover:border-emerald-500'
-                                    }`}
-                                title={refreshing ? "Refreshing..." : "Refresh leads"}
-                            >
-                                <svg className={`w-5 h-5 transition-colors pointer-events-none ${refreshing ? 'animate-spin text-white' : 'text-[var(--accent-primary)] group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                                <span className={`text-[10px] font-black uppercase tracking-wider transition-all pointer-events-none select-none ${refreshing ? 'text-white' : 'text-[var(--accent-primary)] group-hover:text-white'
-                                    }`}>
-                                    {refreshing ? 'Refreshing...' : 'Refresh'}
-                                </span>
-                            </button>
+                    <button
+                        type="button"
+                        onClick={handleCopySecondaryNumbers}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        title="Copy secondary phone numbers"
+                    >
+                        <FiPhone className="w-3.5 h-3.5" />
+                        Copy Secondary
+                    </button>
 
-                            <button
-                                type="button"
-                                onClick={handleCopyAllEmails}
-                                className="flex items-center gap-2 px-3 py-2.5 border rounded-xl transition-all shadow-sm group cursor-pointer relative z-10 bg-[var(--bg-tertiary)]/40 border-[var(--border-primary)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:!text-white hover:border-[var(--accent-primary)]"
-                                title="Copy all ACTIVE emails on this page"
-                            >
-                                <svg className="w-5 h-5 transition-colors pointer-events-none group-hover:!text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <span className="text-[10px] font-black uppercase tracking-wider transition-all pointer-events-none select-none group-hover:!text-white">
-                                    Copy Active Emails
-                                </span>
-                            </button>
+                    <button
+                        type="button"
+                        onClick={handleOpenBulkMark}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-orange-500 hover:text-white text-orange-500 text-xs font-bold transition-all"
+                        title="Mark all pending leads on this page as REACHED"
+                    >
+                        <FiCheckCircle className="w-3.5 h-3.5" />
+                        Mark All REACHED
+                    </button>
 
-                            <button
-                                type="button"
-                                onClick={handleCopyPrimaryNumbers}
-                                className="flex items-center gap-2 px-3 py-2.5 border rounded-xl transition-all shadow-sm group cursor-pointer relative z-10 bg-[var(--bg-tertiary)]/40 border-[var(--border-primary)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:!text-white hover:border-[var(--accent-primary)]"
-                                title="Copy all phone numbers on this page"
-                            >
-                                <svg className="w-5 h-5 transition-colors pointer-events-none group-hover:!text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                </svg>
-                                <span className="text-[10px] font-black uppercase tracking-wider transition-all pointer-events-none select-none group-hover:!text-white">
-                                    Copy Primary
-                                </span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleCopySecondaryNumbers}
-                                className="flex items-center gap-2 px-3 py-2.5 border rounded-xl transition-all shadow-sm group cursor-pointer relative z-10 bg-[var(--bg-tertiary)]/40 border-[var(--border-primary)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:!text-white hover:border-[var(--accent-primary)]"
-                                title="Copy all phone numbers on this page"
-                            >
-                                <svg className="w-5 h-5 transition-colors pointer-events-none group-hover:!text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                </svg>
-                                <span className="text-[10px] font-black uppercase tracking-wider transition-all pointer-events-none select-none group-hover:!text-white">
-                                    Copy Secondary
-                                </span>
-                            </button>
+                    <div className="flex-1" />
 
-                            <button
-                                type="button"
-                                onClick={handleOpenBulkMark}
-                                className="flex items-center gap-2 px-3 py-2.5 border rounded-xl transition-all shadow-sm group cursor-pointer relative z-10 bg-[var(--bg-tertiary)]/40 border-[var(--border-primary)] text-orange-500 hover:bg-orange-500 hover:!text-white hover:border-orange-500"
-                                title="Mark all pending leads on this page as REACHED"
-                            >
-                                <svg className="w-5 h-5 transition-colors pointer-events-none group-hover:!text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <span className="text-[10px] font-black uppercase tracking-wider transition-all pointer-events-none select-none group-hover:!text-white">
-                                    Mark All REACHED
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                        <LeadFilters
-                            searchTerm={searchTerm}
-                            setSearchTerm={handleSearchTermChange}
-                            dateFilter={dateFilter}
-                            setDateFilter={(value) => handleFilterChange(() => setDateFilter(value))}
-                            activeTab={activeTab}
-                            setActiveTab={(value) => handleFilterChange(() => setActiveTab(value))}
-                            customFromDate={customFromDate}
-                            setCustomFromDate={setCustomFromDate}
-                            customToDate={customToDate}
-                            setCustomToDate={setCustomToDate}
-                            showToPicker={showToDatePicker}
-                            setShowToPicker={setShowToDatePicker}
-                            searchReady={searchReady}
-                            setSearchReady={setSearchReady}
-                        />
-                    </div>
+                    <LeadFilters
+                        searchTerm={searchTerm}
+                        setSearchTerm={handleSearchTermChange}
+                        dateFilter={dateFilter}
+                        setDateFilter={(value) => handleFilterChange(() => setDateFilter(value))}
+                        activeTab={activeTab}
+                        setActiveTab={(value) => handleFilterChange(() => setActiveTab(value))}
+                        customFromDate={customFromDate}
+                        setCustomFromDate={setCustomFromDate}
+                        customToDate={customToDate}
+                        setCustomToDate={setCustomToDate}
+                        showToPicker={showToDatePicker}
+                        setShowToPicker={setShowToDatePicker}
+                        searchReady={searchReady}
+                        setSearchReady={setSearchReady}
+                    />
                 </div>
             </div>
 
-            {/* Table Section */}
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-[32px] shadow-xl overflow-hidden relative animate-slideUp">
-                {loading && (
-                    <div className="absolute inset-x-0 top-0 h-1 bg-blue-500/30 overflow-hidden z-[50]">
-                        <div className="w-1/2 h-full bg-blue-500 animate-[shimmer_1.5s_infinite]" style={{ background: 'linear-gradient(90deg, transparent, #3b82f6, transparent)' }}></div>
+            {/* ── Fetch Error ── */}
+            {error && !loading && (
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-between animate-fadeIn">
+                    <div className="flex items-center gap-3">
+                        <FiAlertCircle className="w-5 h-5 flex-shrink-0" />
+                        <span className="text-sm font-semibold">{error}</span>
                     </div>
-                )}
-                <div className={`overflow-x-auto transition-opacity duration-300 ${loading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+                    <button
+                        onClick={refreshLeads}
+                        className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20 transition-all"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
+
+            {/* ── Table Card ── */}
+            <div className="bg-[var(--bg-secondary)] border border-black/10 rounded-2xl shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[700px] lg:min-w-[900px]">
-                        <thead>
-                            <tr className="bg-[var(--bg-tertiary)] border-b border-[var(--border-primary)]">
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-tertiary)]">Lead / Prospect</th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-tertiary)]">Contact Details</th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-tertiary)]">LQ Status</th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-tertiary)]">Assign Date</th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-tertiary)] text-right">Comments / Action</th>
+                        <thead className="bg-black/5 border-b border-black/10 text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                            <tr>
+                                <th className="px-5 py-3.5">Lead / Prospect</th>
+                                <th className="px-5 py-3.5">Contact Details</th>
+                                <th className="px-5 py-3.5">LQ Status</th>
+                                <th className="px-5 py-3.5">Assign Date</th>
+                                <th className="px-5 py-3.5 text-right">Comments / Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--border-primary)]/30">
-                            {filteredLeads.map((lead, index) => (
+                        <tbody className="divide-y divide-black/10 text-xs">
+                            {/* Loading skeletons */}
+                            {loading && Array.from({ length: 6 }).map((_, i) => (
+                                <tr key={`sk-${i}`} className="animate-pulse">
+                                    {Array.from({ length: 5 }).map((__, j) => (
+                                        <td key={j} className="px-5 py-4">
+                                            <div className="h-3 rounded bg-[var(--bg-tertiary)]" />
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+
+                            {/* Empty state */}
+                            {!loading && !error && filteredLeads.length === 0 && (
+                                <tr>
+                                    <td colSpan="5" className="px-6 py-16 text-center">
+                                        <div className="flex flex-col items-center gap-3 text-gray-400">
+                                            <FiInbox className="w-8 h-8" />
+                                            <span className="text-sm font-medium">No leads found for the current filters.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )}
+
+                            {/* Rows */}
+                            {!loading && filteredLeads.map((lead, index) => (
                                 <LeadTableRow
                                     key={lead._id}
                                     lead={lead}
@@ -435,34 +446,25 @@ export default function LeadQualifierLeads() {
                     </table>
                 </div>
 
-                {filteredLeads.length === 0 && (
-                    <div className="p-20 text-center">
-                        <div className="inline-flex p-6 rounded-3xl bg-[var(--bg-tertiary)]/30 border border-dashed border-[var(--border-primary)] text-[var(--text-tertiary)] mb-4">
-                            <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" /></svg>
-                        </div>
-                        <h3 className="text-xl font-black text-[var(--text-primary)]">No Leads</h3>
-                        <p className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase mt-2 tracking-widest">No matching leads found for current criteria</p>
-                    </div>
-                )}
-
                 {/* Pagination */}
-                <div className="px-4 md:px-6 py-3 md:py-4 bg-[var(--bg-tertiary)]/20 border-t border-[var(--border-primary)] flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-[9px] md:text-[10px] font-black text-[var(--text-tertiary)] uppercase tracking-[0.2em]">
-                        Displaying <span className="text-[var(--text-primary)]">{filteredLeads.length}</span> of <span className="text-[var(--text-primary)]">{total}</span> Records
-                    </div>
+                <div className="p-4 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-secondary)]">
+                    <span>
+                        Showing <span className="font-bold text-[var(--text-primary)]">{filteredLeads.length}</span> of{' '}
+                        <span className="font-bold text-[var(--text-primary)]">{total}</span> records
+                        &nbsp;·&nbsp; Page {currentPage} of {totalPages || 1}
+                    </span>
 
-                    <div className="flex items-center gap-1.5 ml-auto">
+                    <div className="flex items-center gap-1.5">
                         {/* Prev */}
                         <button
                             onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-                            disabled={currentPage === 1}
-                            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-tertiary)] transition-all text-[9px] font-black uppercase tracking-wider"
+                            disabled={currentPage === 1 || loading}
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-black/10 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg>
-                            Prev
+                            ← Prev
                         </button>
 
-                        {/* Page numbers */}
+                        {/* Smart page numbers */}
                         <div className="flex items-center gap-1">
                             {(() => {
                                 const pages = [];
@@ -470,21 +472,17 @@ export default function LeadQualifierLeads() {
                                 const left = currentPage - delta;
                                 const right = currentPage + delta;
                                 let last = 0;
-
                                 for (let i = 1; i <= totalPages; i++) {
                                     if (i === 1 || i === totalPages || (i >= left && i <= right)) {
-                                        if (last && i - last > 1) {
-                                            pages.push('...' + i);
-                                        }
+                                        if (last && i - last > 1) pages.push('...' + i);
                                         pages.push(i);
                                         last = i;
                                     }
                                 }
-
                                 return pages.map((page) => {
                                     if (typeof page === 'string') {
                                         return (
-                                            <span key={page} className="w-8 h-8 flex items-center justify-center text-[10px] font-black text-[var(--text-tertiary)] select-none">
+                                            <span key={page} className="w-8 h-8 flex items-center justify-center text-[10px] font-bold text-[var(--text-secondary)] select-none">
                                                 …
                                             </span>
                                         );
@@ -493,7 +491,11 @@ export default function LeadQualifierLeads() {
                                         <button
                                             key={page}
                                             onClick={() => handlePageChange(page)}
-                                            className={`w-8 h-8 md:w-9 md:h-9 rounded-xl text-[9px] md:text-[10px] font-black transition-all ${currentPage === page ? 'bg-[var(--accent-primary)] text-white shadow-lg shadow-[var(--accent-primary)]/20' : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-tertiary)]'}`}
+                                            className={`w-8 h-8 rounded-xl text-[10px] font-bold transition-all ${
+                                                currentPage === page
+                                                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                                                    : 'bg-black/5 hover:bg-black/10 text-[var(--text-secondary)]'
+                                            }`}
                                         >
                                             {page}
                                         </button>
@@ -505,11 +507,10 @@ export default function LeadQualifierLeads() {
                         {/* Next */}
                         <button
                             onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-                            disabled={currentPage === totalPages || totalPages === 0}
-                            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--bg-tertiary)] transition-all text-[9px] font-black uppercase tracking-wider"
+                            disabled={currentPage === totalPages || totalPages === 0 || loading}
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-black/10 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
-                            Next
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                            Next →
                         </button>
                     </div>
                 </div>
@@ -554,43 +555,46 @@ export default function LeadQualifierLeads() {
                 error={transferError}
             />
 
-            {/* Bulk Mark Confirmation Modal */}
+            {/* ── Bulk Mark Confirmation Modal ── */}
             {isBulkMarkModalOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !isBulkUpdating && setIsBulkMarkModalOpen(false)}></div>
-                    <div className="relative bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-3xl shadow-2xl w-full max-w-md p-6 animate-slideUp">
-                        <div className="flex items-center justify-center w-16 h-16 mx-auto bg-orange-500/10 text-orange-500 rounded-full mb-6">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M9 16h.01m12-4a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
+                    <div
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        onClick={() => !isBulkUpdating && setIsBulkMarkModalOpen(false)}
+                    />
+                    <div className="relative bg-[var(--bg-secondary)] border border-black/10 rounded-2xl shadow-2xl w-full max-w-md p-6 animate-fadeIn space-y-4">
+                        <div className="flex items-center justify-center w-14 h-14 mx-auto bg-orange-500/10 text-orange-500 rounded-2xl">
+                            <FiCheckCircle className="w-7 h-7" />
                         </div>
 
-                        <h3 className="text-xl font-black text-[var(--text-primary)] text-center mb-2 tracking-tight">
+                        <h3 className="text-xl font-black text-[var(--text-primary)] text-center tracking-tight">
                             Confirm Bulk Update
                         </h3>
-                        <p className="text-sm font-medium text-[var(--text-tertiary)] text-center mb-8">
-                            Are you sure you want to mark <span className="text-[var(--accent-primary)] font-bold">{pendingLeadIdsToMark.length}</span> pending leads as <span className="text-orange-500 font-bold">REACHED</span>? Only leads currently matching these criteria on this page will be updated.
+                        <p className="text-sm font-medium text-[var(--text-secondary)] text-center">
+                            Mark{' '}
+                            <span className="text-emerald-500 font-bold">{pendingLeadIdsToMark.length}</span>{' '}
+                            pending leads as{' '}
+                            <span className="text-orange-500 font-bold">REACHED</span>?<br />
+                            <span className="text-xs text-[var(--text-secondary)]">Only leads on this page matching current filters will be updated.</span>
                         </p>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 pt-2">
                             <button
                                 onClick={() => setIsBulkMarkModalOpen(false)}
                                 disabled={isBulkUpdating}
-                                className="flex-1 py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/80 transition-all border border-[var(--border-primary)] disabled:opacity-50"
+                                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider bg-black/5 hover:bg-black/10 text-[var(--text-primary)] transition-all disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmBulkMark}
                                 disabled={isBulkUpdating}
-                                className="flex-[2] py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/30 transition-all disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="flex-[2] py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/30 transition-all disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isBulkUpdating ? (
                                     <>
-                                        <svg className="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                        </svg>
-                                        Updating...
+                                        <FiRefreshCw className="w-4 h-4 animate-spin" />
+                                        Updating…
                                     </>
                                 ) : (
                                     'Yes, Mark as Reached'
@@ -605,12 +609,8 @@ export default function LeadQualifierLeads() {
                 __html: `
                 .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
                 .animate-slideUp { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-                .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
-                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-                .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.4); border-radius: 10px; }
                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-                @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-                @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+                @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
                 `
             }} />
         </div>

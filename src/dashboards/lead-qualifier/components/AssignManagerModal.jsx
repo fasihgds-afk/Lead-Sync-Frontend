@@ -50,14 +50,14 @@ export default function AssignManagerModal({
             alert("Please select at least one contact method.");
             return;
         }
-        
+
         setIsAssigning(true);
         const result = await onAssign({
             leadId: selectedLead._id,
             selectedEmails,
             selectedPhones
         });
-        
+
         setIsAssigning(false);
         if (result && (result.success || result === true)) {
             setShowSuccess(true);
@@ -149,12 +149,11 @@ export default function AssignManagerModal({
                                                 <div className="flex flex-col items-start overflow-hidden pr-2 text-left">
                                                     <span className="text-xs font-bold truncate max-w-[180px]">{em.value}</span>
                                                     {em.status && (
-                                                        <span className={`text-[6px] font-black px-1 py-0.5 rounded uppercase tracking-tighter border mt-0.5 ${
-                                                            em.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 
-                                                            em.status === 'BOUNCED' ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 
-                                                            em.status === 'DEAD' ? 'bg-slate-500/10 text-slate-400 border-slate-500/20' :
-                                                            'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                                                        }`}>
+                                                        <span className={`text-[6px] font-black px-1 py-0.5 rounded uppercase tracking-tighter border mt-0.5 ${em.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
+                                                            em.status === 'BOUNCED' ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' :
+                                                                em.status === 'DEAD' ? 'bg-slate-500/10 text-slate-400 border-slate-500/20' :
+                                                                    'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                                            }`}>
                                                             {em.status}
                                                         </span>
                                                     )}

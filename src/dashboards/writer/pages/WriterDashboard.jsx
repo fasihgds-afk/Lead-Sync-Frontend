@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { FiEdit3, FiSearch, FiLayers, FiRefreshCw, FiAlertCircle, FiInbox } from 'react-icons/fi';
+import { FiEdit3, FiSearch, FiLayers, FiRefreshCw, FiAlertCircle, FiInbox, FiX } from 'react-icons/fi';
 
 import writerAPI from '../../../api/writer.api';
 import WriterLeadRow from '../components/WriterLeadRow';
@@ -10,7 +10,7 @@ import WriterConfirmDoneModal from '../components/WriterConfirmDoneModal';
 // Constants
 // ---------------------------------------------------------------------------
 const TABS = [
-  { id: 'NORMAL',    label: 'Normal' },
+  { id: 'NORMAL', label: 'Normal' },
   { id: 'RECURRING', label: 'Recurring' },
 ];
 
@@ -22,9 +22,9 @@ const PAGE_SIZE = 20;
 function StatCard({ label, value, color = 'emerald' }) {
   const colorMap = {
     emerald: 'from-emerald-500 to-teal-600 shadow-emerald-500/20',
-    purple:  'from-purple-500 to-violet-600 shadow-purple-500/20',
-    amber:   'from-amber-500 to-orange-500 shadow-amber-500/20',
-    blue:    'from-blue-500 to-sky-600 shadow-blue-500/20',
+    purple: 'from-purple-500 to-violet-600 shadow-purple-500/20',
+    amber: 'from-amber-500 to-orange-500 shadow-amber-500/20',
+    blue: 'from-blue-500 to-sky-600 shadow-blue-500/20',
   };
 
   return (
@@ -45,20 +45,20 @@ function StatCard({ label, value, color = 'emerald' }) {
 // ---------------------------------------------------------------------------
 export default function WriterDashboard() {
   // ── State ───────────────────────────────────────────────────────────────
-  const [activeTab,   setActiveTab]   = useState('NORMAL');
-  const [searchTerm,  setSearchTerm]  = useState('');
-  const [skip,        setSkip]        = useState(0);
+  const [activeTab, setActiveTab] = useState('NORMAL');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [skip, setSkip] = useState(0);
 
-  const [leads,       setLeads]       = useState([]);
-  const [totalLeads,  setTotalLeads]  = useState(0);
-  const [counts,      setCounts]      = useState({ normalLeadModel: 0, metaLeadModel: 0 });
+  const [leads, setLeads] = useState([]);
+  const [totalLeads, setTotalLeads] = useState(0);
+  const [counts, setCounts] = useState({ normalLeadModel: 0, metaLeadModel: 0 });
 
-  const [loading,     setLoading]     = useState(false);
-  const [error,       setError]       = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [viewLead,    setViewLead]    = useState(null);
+  const [viewLead, setViewLead] = useState(null);
   const [confirmLead, setConfirmLead] = useState(null);
-  const [markingId,   setMarkingId]   = useState(null); // leadId currently being marked done
+  const [markingId, setMarkingId] = useState(null); // leadId currently being marked done
 
   // ── Fetch leads ─────────────────────────────────────────────────────────
   const fetchLeads = useCallback(async (tab, currentSkip) => {
@@ -123,7 +123,7 @@ export default function WriterDashboard() {
   };
 
   // ── Pagination ───────────────────────────────────────────────────────────
-  const totalPages  = Math.ceil(totalLeads / PAGE_SIZE) || 1;
+  const totalPages = Math.ceil(totalLeads / PAGE_SIZE) || 1;
   const currentPage = Math.floor(skip / PAGE_SIZE) + 1;
 
   const goToPage = (page) => {
@@ -171,10 +171,10 @@ export default function WriterDashboard() {
 
       {/* ── Stats Row ───────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Total Active"   value={totalLeads}                      color="emerald" />
-        <StatCard label="This Page"      value={filteredLeads.length}             color="blue"    />
-        <StatCard label="From Lead DB"   value={counts.normalLeadModel}           color="amber"   />
-        <StatCard label="From Meta Leads" value={counts.metaLeadModel}            color="purple"  />
+        <StatCard label="Total Active" value={totalLeads} color="emerald" />
+        <StatCard label="This Page" value={filteredLeads.length} color="blue" />
+        <StatCard label="From Lead DB" value={counts.normalLeadModel} color="amber" />
+        <StatCard label="From Meta Leads" value={counts.metaLeadModel} color="purple" />
       </div>
 
       {/* ── Error Banner ────────────────────────────────────────────────── */}
@@ -198,11 +198,10 @@ export default function WriterDashboard() {
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === tab.id
-                  ? 'bg-blue-500 text-white shadow-md'
-                  : 'bg-black/5 text-[var(--text-secondary)] hover:bg-black/10'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === tab.id
+                ? 'bg-blue-500 text-white shadow-md'
+                : 'bg-black/5 text-[var(--text-secondary)] hover:bg-black/10'
+                }`}
             >
               {tab.id === 'RECURRING' ? <FiLayers className="w-4 h-4" /> : <FiEdit3 className="w-4 h-4" />}
               {tab.label} Leads
@@ -236,13 +235,13 @@ export default function WriterDashboard() {
           <table className="w-full text-left">
             <thead className="bg-black/5 border-b border-black/10 text-[10px] font-bold text-white uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3.5">Lead Info</th>
-                <th className="px-5 py-3.5">Contact</th>
-                <th className="px-5 py-3.5">Program / School</th>
-                <th className="px-5 py-3.5">Type</th>
-                <th className="px-5 py-3.5">Writer Status</th>
-                <th className="px-5 py-3.5">Assigned Date</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Lead Info</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Contact</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Program / School</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Type</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Writer Status</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Due Date</th>
+                <th className="px-5 py-3.5 whitespace-nowrap text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-xs">

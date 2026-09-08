@@ -1,87 +1,119 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiBell, FiFileText, FiAlertCircle, FiCheckCircle, FiExternalLink, FiRefreshCw } from 'react-icons/fi';
-import { writerAPI } from '../api/writer.api';
-import { metaLeadAPI } from '../api/metaLeadAPI';
+import { toast } from 'react-hot-toast';
+import { notificationAPI } from '../api/notification.api';
+import { getSocket } from '../utils/socketClient';
 
 export default function HeaderNotificationMenu({ user }) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const menuRef = useRef(null);
   const navigate = useNavigate();
 
-  const role = String(user?.role || user?.department || '').toLowerCase();
-  const isWriter = role.includes('writer');
-  const isAdmin = role.includes('admin') || role.includes('super');
+  const userId = user?._id || user?.id || user?.email;
 
   const fetchNotifications = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     setLoading(true);
     try {
-      const items = [];
-
-      // If writer or admin, fetch active writer leads
-      if (isWriter || isAdmin) {
-        try {
-          const writerData = await writerAPI.getAllLeads({ limit: 10, leadType: 'NORMAL' });
-          const leads = writerData?.leads || [];
-
-          leads.forEach((lead) => {
-            const isDueSoon = lead.adminAssignedDate && new Date(lead.adminAssignedDate).getTime() - Date.now() < 48 * 3600 * 1000;
-            items.push({
-              id: `writer-${lead._id}`,
-              title: 'Normal Writer Lead',
-              message: `${lead.fullName || lead.name || 'Lead'} is active in WRITER stage (${lead.writerStatus || 'PENDING'}).`,
-              time: lead.writerVisibleAt ? new Date(lead.writerVisibleAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
-              type: isDueSoon ? 'warning' : 'info',
-              link: isWriter ? '/gds/writer' : '/gds/admin/pending-leads',
-              read: false,
-            });
-          });
-        } catch {
-          // ignore error if unauthorized for writer endpoint
+      const res = await notificationAPI.getNotifications({ limit: 20 });
+      if (res?.success) {
+        const list = (res.notifications || []).map((n) => ({
+          id: n._id || n.id,
+          title: n.title || 'Notification',
+          message: n.body || n.message || '',
+          time: n.createdAt
+            ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : 'Recent',
+          type: n.type || 'info',
+          link: n.metadata?.link || n.link || null,
+          read: Boolean(n.isRead ?? n.read),
+          raw: n,
+        }));
+        setNotifications(list);
+        if (typeof res.unreadCount === 'number') {
+          setUnreadCount(res.unreadCount);
+        } else {
+          setUnreadCount(list.filter((item) => !item.read).length);
         }
       }
-
-      // If admin/superadmin, fetch paid leads awaiting processing
-      if (isAdmin) {
-        try {
-          const paidData = await metaLeadAPI.getPaidLeads({ limit: 5 });
-          const paidLeads = paidData?.leads || [];
-
-          paidLeads.forEach((lead) => {
-            if (lead.stage === 'ADMIN_REVIEW' || lead.stage === 'MANAGER') {
-              items.push({
-                id: `paid-${lead._id}`,
-                title: 'Paid Lead Awaiting Writer',
-                message: `Lead "${lead.fullName}" status is PAID and ready to be processed for writers.`,
-                time: lead.updatedAt ? new Date(lead.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
-                type: 'success',
-                link: '/gds/admin/paid-leads',
-                read: false,
-              });
-            }
-          });
-        } catch {
-          // ignore
-        }
-      }
-
-      setNotifications(items);
-    } catch {
-      setNotifications([]);
+    } catch (err) {
+      console.error('Failed to fetch notifications from backend:', err);
     } finally {
       setLoading(false);
     }
-  }, [user, isWriter, isAdmin]);
+  }, [userId]);
 
+  // Fetch initial notifications & unread count on login / page refresh
   useEffect(() => {
-    fetchNotifications();
-    // Poll every 60 seconds
-    const interval = setInterval(fetchNotifications, 60000);
-    return () => clearInterval(interval);
-  }, [fetchNotifications]);
+    if (userId) {
+      fetchNotifications();
+    }
+  }, [userId, fetchNotifications]);
+
+  // Setup Socket.io real-time listener for incoming backend notifications
+  useEffect(() => {
+    if (!userId) return;
+
+    const socket = getSocket();
+
+    const handleNewNotification = (notification) => {
+      console.log('New real-time notification received:', notification);
+
+      const newNotif = {
+        id: notification._id || notification.id || `notif-${Date.now()}`,
+        title: notification.title || 'New Notification',
+        message: notification.body || notification.message || '',
+        time: notification.createdAt
+          ? new Date(notification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'Just now',
+        type: notification.type || 'info',
+        link: notification.metadata?.link || notification.link || null,
+        read: Boolean(notification.isRead ?? notification.read),
+        raw: notification,
+      };
+
+      setNotifications((prev) => [newNotif, ...prev.filter((item) => item.id !== newNotif.id)]);
+      setUnreadCount((prev) => prev + 1);
+
+      // Trigger interactive toast alert
+      toast.custom(
+        (t) => (
+          <div
+            onClick={() => {
+              toast.dismiss(t.id);
+              if (newNotif.link) navigate(newNotif.link);
+            }}
+            className={`${
+              t.visible ? 'animate-enter' : 'animate-leave'
+            } max-w-md w-full bg-white dark:bg-gray-800 shadow-2xl rounded-2xl pointer-events-auto flex p-4 border border-emerald-500/40 cursor-pointer transition-all hover:scale-[1.02]`}
+          >
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <FiBell className="w-4 h-4 text-emerald-500 shrink-0" />
+                <p className="text-xs font-black text-gray-900 dark:text-white truncate">
+                  {newNotif.title}
+                </p>
+              </div>
+              <p className="mt-1 text-xs text-gray-600 dark:text-gray-300 line-clamp-2">
+                {newNotif.message}
+              </p>
+            </div>
+          </div>
+        ),
+        { duration: 5000 }
+      );
+    };
+
+    socket.on('notification:new', handleNewNotification);
+
+    return () => {
+      socket.off('notification:new', handleNewNotification);
+    };
+  }, [userId, navigate]);
 
   // Click outside listener
   useEffect(() => {
@@ -94,14 +126,30 @@ export default function HeaderNotificationMenu({ user }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
-
-  const handleMarkAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  const handleMarkAllRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setUnreadCount(0);
+    try {
+      await notificationAPI.markAllAsRead();
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+    }
   };
 
-  const handleNotificationClick = (notif) => {
-    setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n));
+  const handleNotificationClick = async (notif) => {
+    if (!notif.read) {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, read: true } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+      try {
+        if (notif.id && !String(notif.id).startsWith('notif-')) {
+          await notificationAPI.markAsRead(notif.id);
+        }
+      } catch (err) {
+        console.error('Failed to mark notification as read:', err);
+      }
+    }
     setIsOpen(false);
     if (notif.link) {
       navigate(notif.link);
@@ -112,7 +160,13 @@ export default function HeaderNotificationMenu({ user }) {
     <div className="relative" ref={menuRef}>
       {/* Bell Button */}
       <button
-        onClick={() => setIsOpen(prev => !prev)}
+        onClick={() => {
+          setIsOpen((prev) => {
+            const nextState = !prev;
+            if (nextState) fetchNotifications();
+            return nextState;
+          });
+        }}
         className="relative p-2.5 rounded-xl bg-[var(--bg-tertiary)] hover:bg-[var(--border-primary)] transition-all duration-300 border border-[var(--border-primary)] shadow-sm text-[var(--text-primary)] focus:outline-none"
         title="Notifications"
       >
