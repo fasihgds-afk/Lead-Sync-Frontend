@@ -73,8 +73,8 @@ export const getUserRole = () => {
 
 // Departments available for User Signup.
 // These values MUST exactly match backend constants.js departments enum:
-// ["Development", "IT", "Marketing&SEO", "RND", "Quality Assurance", "Sales", "Writing"]
-export const SIGNUP_DEPARTMENTS = ['Development', 'IT', 'Marketing&SEO', 'RND', 'Quality Assurance', 'Sales', 'Writing' , "Lead Qualifiers",];
+// ["Development", "IT", "Marketing&SEO", "RND", "Quality Assurance", "Lead Qualifiers", "Sales", "Writing"]
+export const SIGNUP_DEPARTMENTS = ['Development', 'IT', 'Marketing&SEO', 'RND', 'Quality Assurance', 'Lead Qualifiers', 'Sales', 'Writing'];
 
 const PUBLIC_ROUTES = new Set(['/', '/login', '/signup', '/forgot-password']);
 export const isPublicRoute = (pathname) => {
