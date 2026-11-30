@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import tokenManager from '../utils/tokenManager';
+import { isSuperAdminRole } from '../utils/roleRedirect';
+import { authAPI } from '../api/auth.api';
 
 
 const AuthContext = createContext(null);
@@ -17,11 +19,16 @@ const getInitialAuthState = () => {
         const userData = tokenManager.getUser();
         if (!userData) {
             tokenManager.clearAuthData();
-            return { status: 'unauthenticated', user: null };
+            return { status: 'unauthenticated', user: null, isEmailVerified: false };
         }
-        return { status: 'authenticated', user: userData };
+        const role = userData?.role || userData?.department || null;
+        const verified = isSuperAdminRole(role) || tokenManager.isEmailVerified();
+        if (!verified) {
+            return { status: 'unauthenticated', user: null, isEmailVerified: false };
+        }
+        return { status: 'authenticated', user: userData, isEmailVerified: true };
     } catch {
-        return { status: 'unauthenticated', user: null };
+        return { status: 'unauthenticated', user: null, isEmailVerified: false };
     }
 };
 
@@ -63,9 +70,11 @@ export function AuthProvider({ children }) {
     // logout is exposed so any component (e.g. a logout button) can update
     // context state immediately instead of waiting on a re-mount.
     const logout = useCallback(() => {
+        authAPI.logout().catch(() => {});
         tokenManager.clearAuthData();
+        tokenManager.clearPendingVerification();
         tokenManager.clearTimers();
-        setAuthState({ status: 'unauthenticated', user: null });
+        setAuthState({ status: 'unauthenticated', user: null, isEmailVerified: false });
     }, []);
 
     // Call after a successful login API call to sync context immediately
@@ -75,18 +84,22 @@ export function AuthProvider({ children }) {
     }, [loadAuth]);
 
     const userRole = authState.user?.role || authState.user?.department || null;
+    const isSuperAdmin = isSuperAdminRole(userRole);
+    const isEmailVerified = Boolean(authState.isEmailVerified) || isSuperAdmin;
 
     const value = useMemo(
         () => ({
             status: authState.status,
             user: authState.user,
             userRole,
+            isSuperAdmin,
+            isEmailVerified,
             isAuthenticated: authState.status === 'authenticated',
             isChecking: authState.status === 'checking',
             logout,
             refreshAuth,
         }),
-        [authState.status, authState.user, userRole, logout, refreshAuth]
+        [authState.status, authState.user, authState.isEmailVerified, userRole, isSuperAdmin, isEmailVerified, logout, refreshAuth]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

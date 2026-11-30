@@ -38,6 +38,21 @@ export const authAPI = {
     const response = await axiosInstance.post(`/api/auth/reset-password/${token}`, passwordData);
     return response.data;
   },
+
+  verifyLoginOtp: async ({ challengeToken, otp }) => {
+    const response = await axiosInstance.post('/api/auth/verify-login-otp', {
+      challengeToken,
+      otp,
+    });
+    return response.data;
+  },
+
+  resendLoginOtp: async (challengeToken) => {
+    const response = await axiosInstance.post('/api/auth/resend-login-otp', {
+      challengeToken,
+    });
+    return response.data;
+  },
 };
 
 export default authAPI;

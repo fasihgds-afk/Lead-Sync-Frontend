@@ -41,6 +41,8 @@ for (const def of ROLE_DEFINITIONS) {
 
 export const resolveRole = (role) => ROLE_LOOKUP.get(norm(role)) ?? null;
 
+export const isSuperAdminRole = (role) => resolveRole(role)?.id === 'superAdmin';
+
 export const getRoleBasedRedirect = (userRole) =>
   resolveRole(userRole)?.redirect ?? '/unauthorized';
 
@@ -76,7 +78,7 @@ export const getUserRole = () => {
 // ["Development", "IT", "Marketing&SEO", "RND", "Quality Assurance", "Lead Qualifiers", "Sales", "Writing"]
 export const SIGNUP_DEPARTMENTS = ['Development', 'IT', 'Marketing&SEO', 'RND', 'Quality Assurance', 'Lead Qualifiers', 'Sales', 'Writing'];
 
-const PUBLIC_ROUTES = new Set(['/', '/login', '/signup', '/forgot-password']);
+const PUBLIC_ROUTES = new Set(['/', '/login', '/signup', '/forgot-password', '/verify-code']);
 export const isPublicRoute = (pathname) => {
   const path = pathname || window.location.pathname;
   const normalizedPath = path.toLowerCase().replace(/\/$/, '') || '/';

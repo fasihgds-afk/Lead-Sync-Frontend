@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { authAPI } from "../api/auth.api";
-import { getRoleBasedRedirect } from "../utils/roleRedirect";
+import { getRoleBasedRedirect, isSuperAdminRole } from "../utils/roleRedirect";
 import tokenManager from "../utils/tokenManager";
 import AuthHeader from "../components/AuthHeader";
 import { useTheme } from "../context/ThemeContext";
@@ -21,6 +22,7 @@ export default function LoginPage() {
     useEffect(() => {
         // Always clear tokens when on login page to ensure a fresh session and prevent stale token issues
         tokenManager.clearAuthData();
+        tokenManager.clearPendingVerification();
 
         // Stop token monitoring on login page
         tokenManager.clearTimers();
@@ -51,13 +53,39 @@ export default function LoginPage() {
         try {
             const response = await authAPI.login(formData);
 
+            // Non-Super Admin roles receive a 2FA challenge from /api/auth/login
+            if (response?.requiresTwoFactor) {
+                if (!response.challengeToken) {
+                    throw new Error("Invalid server response: missing verification challenge.");
+                }
+
+                const targetEmail = response.email || formData.email;
+                tokenManager.savePendingVerification({
+                    challengeToken: response.challengeToken,
+                    email: targetEmail,
+                    expiresIn: response.expiresIn,
+                    resendAfter: response.resendAfter,
+                });
+
+                toast.success(response.message || `Verification code sent to ${targetEmail}`);
+                navigate("/verify-code", { replace: true });
+                return;
+            }
+
             const { token, user, expiresIn } = response;
 
             if (!token || !user) {
                 throw new Error("Invalid server response");
             }
 
-            tokenManager.saveAuthData(token, user, expiresIn);
+            const role = user.role || user.department;
+
+            // Only Super Admin is permitted direct login without OTP verification
+            if (!isSuperAdminRole(role)) {
+                throw new Error("Two-factor verification is required for this account.");
+            }
+
+            tokenManager.saveAuthData(token, user, expiresIn, { verified: true });
 
             window.dispatchEvent(
                 new CustomEvent("loginSuccess", {
@@ -65,8 +93,7 @@ export default function LoginPage() {
                 })
             );
 
-            const redirectPath = getRoleBasedRedirect(user.role || user.department);
-
+            const redirectPath = getRoleBasedRedirect(role);
             navigate(redirectPath, { replace: true });
 
         } catch (err) {

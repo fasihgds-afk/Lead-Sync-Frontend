@@ -1,6 +1,8 @@
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
 const EXPIRY_KEY = 'token_expiry';
+const VERIFIED_KEY = 'email_verified';
+const PENDING_AUTH_KEY = 'pending_verification_auth';
 const WARNING_THRESHOLD = 5 * 60 * 1000;
 const JWT_PART_COUNT = 3;
 
@@ -130,9 +132,14 @@ class TokenManager {
     return remaining > 0 && remaining <= WARNING_THRESHOLD;
   }
 
-  saveAuthData(token, user, expiresIn) {
+  saveAuthData(token, user, expiresIn, { verified = false } = {}) {
     if (token) storage.setItem(TOKEN_KEY, token);
     if (user && typeof user === 'object') storage.setItem(USER_KEY, JSON.stringify(user));
+    if (verified) {
+      storage.setItem(VERIFIED_KEY, 'true');
+    } else {
+      storage.removeItem(VERIFIED_KEY);
+    }
     
     if (expiresIn) {
       const seconds = parseExpiresInToSeconds(expiresIn);
@@ -193,11 +200,48 @@ class TokenManager {
     return Boolean(token) && !this.isTokenExpired(token);
   }
 
+  isEmailVerified() {
+    return storage.getItem(VERIFIED_KEY) === 'true';
+  }
+
+  savePendingVerification({ challengeToken, email, expiresIn, resendAfter }) {
+    this.clearAuthData();
+    storage.setItem(
+      PENDING_AUTH_KEY,
+      JSON.stringify({ challengeToken, email, expiresIn, resendAfter })
+    );
+  }
+
+  getPendingVerification() {
+    const raw = storage.getItem(PENDING_AUTH_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      storage.removeItem(PENDING_AUTH_KEY);
+      return null;
+    }
+  }
+
+  clearPendingVerification() {
+    storage.removeItem(PENDING_AUTH_KEY);
+  }
+
+  completePendingVerification({ token, user, expiresIn } = {}) {
+    if (!token || !user) return null;
+
+    this.clearPendingVerification();
+    this.saveAuthData(token, user, expiresIn, { verified: true });
+    return { token, user, expiresIn };
+  }
+
   clearAuthData() {
     this._clearTimers();
     storage.removeItem(TOKEN_KEY);
     storage.removeItem(USER_KEY);
     storage.removeItem(EXPIRY_KEY);
+    storage.removeItem(VERIFIED_KEY);
     this._initialized = false;
   }
 

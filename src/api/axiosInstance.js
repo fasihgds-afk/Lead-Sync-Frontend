@@ -26,7 +26,12 @@ axiosInstance.interceptors.request.use(
   (config) => {
     try {
       // Skip adding token for auth endpoints to prevent conflicts
-      if (config.url?.includes('/auth/login') || config.url?.includes('/auth/signup')) {
+      if (
+        config.url?.includes('/auth/login') ||
+        config.url?.includes('/auth/signup') ||
+        config.url?.includes('/auth/verify-login-otp') ||
+        config.url?.includes('/auth/resend-login-otp')
+      ) {
         // Force fresh connection for auth
         config.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
         config.headers['Pragma'] = 'no-cache';
@@ -55,9 +60,12 @@ axiosInstance.interceptors.response.use(
     }
 
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      tokenManager.clearAuthData();
-      if (window.location.pathname !== '/login') {
-        window.location.replace('/login');
+      const currentPath = window.location.pathname;
+      if (currentPath !== '/verify-code') {
+        tokenManager.clearAuthData();
+        if (currentPath !== '/login') {
+          window.location.replace('/login');
+        }
       }
     }
     return Promise.reject(error);

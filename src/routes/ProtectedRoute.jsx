@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SharedLoader from '../components/SharedLoader';
 import { getRoleBasedRedirect, hasRequiredRole } from '../utils/roleRedirect';
+import tokenManager from '../utils/tokenManager';
 
 const isProd = process.env.NODE_ENV === 'production';
 const log = (...args) => { if (!isProd) console.log(...args); };
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
-    const { status, userRole, isAuthenticated } = useAuth();
+    const { status, userRole, isAuthenticated, isSuperAdmin, isEmailVerified } = useAuth();
     const navigate = useNavigate();
 
     const rolesKey = useMemo(
@@ -17,6 +18,7 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     );
 
     const hasRoleRestriction = allowedRoles.length > 0;
+    const isVerifiedAccess = isSuperAdmin || isEmailVerified;
     const isAuthorized = !hasRoleRestriction || hasRequiredRole(userRole, allowedRoles);
 
     const hasRedirected = useRef(false);
@@ -24,10 +26,11 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     useEffect(() => {
         if (status === 'checking') return;
 
-        if (status === 'unauthenticated') {
+        if (status === 'unauthenticated' || !isVerifiedAccess) {
             if (!hasRedirected.current) {
                 hasRedirected.current = true;
-                navigate('/login', { replace: true });
+                const hasPending = Boolean(tokenManager.getPendingVerification());
+                navigate(hasPending ? '/verify-code' : '/login', { replace: true });
             }
             return;
         }
@@ -45,13 +48,13 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
                 navigate(redirectPath, { replace: true });
             }
         }
-    }, [status, isAuthorized, rolesKey, navigate]);
+    }, [status, isVerifiedAccess, isAuthorized, rolesKey, navigate]);
 
     if (status === 'checking') {
         return null;
     }
 
-    if (!isAuthenticated || !isAuthorized) {
+    if (!isAuthenticated || !isVerifiedAccess || !isAuthorized) {
         return null;
     }
 
