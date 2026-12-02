@@ -8,7 +8,7 @@ import TokenStatus from '../components/TokenStatus';
 import HeaderNotificationMenu from '../components/HeaderNotificationMenu';
 import tokenManager from '../utils/tokenManager';
 import { dashboardConfig } from '../dashboards/dashboardConfig';
-import { getRoleDisplayName, getDashboardTitleFromPath } from '../utils/roleRedirect';
+import { getRoleDisplayName, getDashboardTitleFromPath, resolveRole } from '../utils/roleRedirect';
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
@@ -109,8 +109,15 @@ export default function DashboardLayout() {
     }
   };
 
+  const resolvedRole = resolveRole(user?.role || user?.department);
+  const isNoMotionRole =
+    resolvedRole?.id === 'dataMinors' ||
+    resolvedRole?.id === 'leadQualifiers' ||
+    location.pathname.startsWith('/gds/data-minor') ||
+    location.pathname.startsWith('/gds/lead-qualifier');
+
   return (
-    <div className="min-h-screen flex bg-[var(--bg-primary)] transition-colors duration-300">
+    <div className={`min-h-screen flex bg-[var(--bg-primary)] ${isNoMotionRole ? 'no-motion-role' : 'transition-colors duration-300'}`}>
       <TokenStatus />
 
       <DynamicSidebar
@@ -340,6 +347,12 @@ export default function DashboardLayout() {
         }
         .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
         .animate-slideUp { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .no-motion-role *, .no-motion-role *::before, .no-motion-role *::after {
+          animation: none !important;
+          transition: none !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
       `}} />
     </div>
   );

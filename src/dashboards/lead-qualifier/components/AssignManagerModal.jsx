@@ -73,8 +73,8 @@ export default function AssignManagerModal({
     const phones = selectedLead?.phones || [];
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-xl bg-black/60 animate-fadeIn" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif" }}>
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-[24px] w-full max-w-sm overflow-hidden shadow-[0_8px_16px_rgba(0,0,0,0.6)] flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif" }}>
+            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-[24px] w-full max-w-sm overflow-hidden shadow-lg flex flex-col max-h-[90vh]">
                 <div className={`p-4 md:p-6 border-b border-[var(--border-primary)] flex justify-between items-center bg-gradient-to-r from-transparent to-[var(--accent-primary)]/5 ${error && error.includes("No manager assigned") ? 'py-4' : ''}`}>
                     <div>
                         <h3 className="text-lg font-black text-[var(--text-primary)]">Assign Lead to Manager</h3>
@@ -84,18 +84,18 @@ export default function AssignManagerModal({
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-8 h-8 rounded-xl bg-[var(--bg-tertiary)]/50 hover:bg-[var(--accent-error)] hover:text-white flex items-center justify-center transition-all active:scale-95"
+                        className="w-8 h-8 rounded-xl bg-[var(--bg-tertiary)]/50 hover:bg-[var(--accent-error)] hover:text-white flex items-center justify-center"
                     >
-                        <svg className="h-4 w-4 group-hover:rotate-90 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
 
                 <div className={`p-4 overflow-y-auto ${error && error.includes("No manager assigned") || showSuccess ? 'h-auto' : 'flex-1 space-y-4'}`}>
                     {/* Success View */}
                     {showSuccess ? (
-                        <div className="flex flex-col items-center justify-center p-8 text-center animate-fadeIn">
-                            <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6 border border-emerald-500/30 shadow-2xl shadow-emerald-500/10">
-                                <svg className="w-10 h-10 text-emerald-500 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="flex flex-col items-center justify-center p-8 text-center">
+                            <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6 border border-emerald-500/30">
+                                <svg className="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
@@ -105,9 +105,8 @@ export default function AssignManagerModal({
                             </p>
                         </div>
                     ) : error && error.includes("No manager assigned") ? (
-                        <div className="flex flex-col items-center justify-center p-4 text-center animate-fadeIn">
-                            <div className="w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mb-6 border border-rose-500/30 relative shadow-2xl shadow-rose-500/10">
-                                <div className="absolute inset-0 bg-rose-500/20 rounded-full animate-ping" />
+                        <div className="flex flex-col items-center justify-center p-4 text-center">
+                            <div className="w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mb-6 border border-rose-500/30 relative">
                                 <svg className="w-8 h-8 text-rose-500 relative" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                 </svg>
@@ -123,7 +122,7 @@ export default function AssignManagerModal({
 
                             <button
                                 onClick={onClose}
-                                className="mt-6 px-8 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--accent-primary)]/10 text-[var(--text-primary)] rounded-xl border border-[var(--border-primary)] hover:border-[var(--accent-primary)] font-black text-[10px] uppercase tracking-widest transition-all active:scale-95"
+                                className="mt-6 px-8 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--accent-primary)]/10 text-[var(--text-primary)] rounded-xl border border-[var(--border-primary)] hover:border-[var(--accent-primary)] font-black text-[10px] uppercase tracking-widest"
                             >
                                 Noted
                             </button>

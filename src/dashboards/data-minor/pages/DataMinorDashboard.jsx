@@ -26,11 +26,6 @@ export default function DataMinorDashboard() {
             setLoading(true);
             setError(null);
 
-            // Fetch Today, Monthly, and Filtered stats in parallel for a complete dashboard view
-            const now = new Date();
-            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-            const todayStr = now.toISOString().split('T')[0];
-
             // Use manual params if provided (for immediate updates like Reset), otherwise use current state
             const activeFilter = manualParams?.dateFilter || dateFilter;
             const activeFrom = manualParams?.from !== undefined ? manualParams.from : customFrom;
@@ -43,17 +38,26 @@ export default function DataMinorDashboard() {
                 if (activeTo) filterParams.to = activeTo;
             }
 
-            const [todayRes, monthRes, filteredRes] = await Promise.all([
-                dataMinorAPI.getMyStats({ today: 'true' }),
-                dataMinorAPI.getMyStats({ from: startOfMonth, to: todayStr }),
-                Object.keys(filterParams).length > 0 ? dataMinorAPI.getMyStats(filterParams) : dataMinorAPI.getMyStats()
-            ]);
-
-            setStats({
-                today: todayRes.totalCount || 0,
-                monthly: monthRes.totalCount || 0,
-                filtered: filteredRes.totalCount || 0
-            });
+            // Avoid duplicate API call when activeFilter is 'today'
+            if (activeFilter === 'today') {
+                const todayRes = await dataMinorAPI.getMyStats({ today: 'true' });
+                const todayCount = todayRes.totalCount || 0;
+                setStats({
+                    today: todayCount,
+                    monthly: 0,
+                    filtered: todayCount
+                });
+            } else {
+                const [todayRes, filteredRes] = await Promise.all([
+                    dataMinorAPI.getMyStats({ today: 'true' }),
+                    Object.keys(filterParams).length > 0 ? dataMinorAPI.getMyStats(filterParams) : dataMinorAPI.getMyStats()
+                ]);
+                setStats({
+                    today: todayRes.totalCount || 0,
+                    monthly: 0,
+                    filtered: filteredRes.totalCount || 0
+                });
+            }
             setHasInitialData(true);
 
         } catch (err) {
@@ -77,9 +81,9 @@ export default function DataMinorDashboard() {
     const efficiency = Math.min(Math.round((stats.today / dailyTarget) * 100), 100);
 
     return (
-        <div className="space-y-8 animate-fadeIn">
+        <div className="space-y-8">
             {error && (
-                <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-500 text-xs font-bold animate-fadeIn">
+                <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-500 text-xs font-bold">
                     ⚠ {error}
                 </div>
             )}
@@ -111,7 +115,7 @@ export default function DataMinorDashboard() {
                         </select>
 
                         {dateFilter === 'custom' && (
-                            <div className="flex items-center gap-2 animate-fadeIn bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-xl px-3 py-1.5">
+                            <div className="flex items-center gap-2 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-xl px-3 py-1.5">
                                 <input
                                     type="date"
                                     value={customFrom}
@@ -131,7 +135,7 @@ export default function DataMinorDashboard() {
 
                     <button
                         onClick={fetchStats}
-                        className="px-5 py-2.5 rounded-xl bg-[#00BE9B] text-white text-sm font-bold shadow-lg shadow-[#00BE9B]/20 hover:brightness-110 active:scale-95 transition-all duration-300 flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#00BE9B] text-white text-sm font-bold shadow-sm hover:brightness-110 flex items-center gap-2"
                     >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                         Search
@@ -146,7 +150,7 @@ export default function DataMinorDashboard() {
                             setCustomTo('');
                             fetchStats({ dateFilter: 'today', from: '', to: '' });
                         }}
-                        className="p-2.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--border-primary)] active:scale-95 transition-all duration-300"
+                        className="p-2.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--border-primary)]"
                         title="Reset & Refresh"
                     >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -154,8 +158,8 @@ export default function DataMinorDashboard() {
                 </div>
             </div>
 
-            {/* Content Area - Applying blur on refresh */}
-            <div className={`space-y-8 transition-all duration-500 ${loading ? 'opacity-60 blur-[2px] pointer-events-none' : 'opacity-100 blur-0'}`}>
+            {/* Content Area */}
+            <div className={`space-y-8 ${loading ? 'opacity-60 pointer-events-none' : 'opacity-100'}`}>
                 {/* Stats Grid - Compact Single Row */}
                 <div className="max-w-4xl">
                     <div className="grid grid-cols-2 gap-4">
@@ -190,11 +194,9 @@ export default function DataMinorDashboard() {
                         </div>
                         <div className="h-4 w-full bg-[var(--bg-tertiary)] rounded-2xl p-1 border border-[var(--border-primary)] relative overflow-hidden">
                             <div
-                                className={`h-full rounded-xl transition-all duration-1000 ${efficiency >= 85 ? 'bg-[#00BE9B] shadow-[0_0_15px_rgba(0,190,155,0.3)]' : 'bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.3)]'}`}
+                                className={`h-full rounded-xl ${efficiency >= 85 ? 'bg-[#00BE9B]' : 'bg-amber-500'}`}
                                 style={{ width: `${efficiency}%` }}
-                            >
-                                <div className="w-full h-full bg-white/20 animate-pulse" />
-                            </div>
+                            />
                         </div>
                         <div className="flex justify-between text-[10px] font-black opacity-30 uppercase tracking-tighter">
                             <span>Add Leads: {stats.today} Leads</span>

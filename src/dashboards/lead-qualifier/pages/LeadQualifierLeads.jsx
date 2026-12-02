@@ -279,9 +279,9 @@ export default function LeadQualifierLeads() {
     }, []);
 
     return (
-        <div className="p-4 md:p-6 space-y-6 max-w-[1600px] mx-auto animate-fadeIn min-h-screen">
+        <div className="p-4 md:p-6 space-y-6 max-w-[1600px] mx-auto min-h-screen">
             {/* ── Header Card ── */}
-            <div className="bg-[var(--bg-secondary)] border border-black/10 rounded-2xl p-6 shadow-xl">
+            <div className="bg-[var(--bg-secondary)] border border-black/10 rounded-2xl p-6 shadow-sm">
                 {/* Row 1 — icon + title + refresh */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex items-center gap-4">
@@ -305,9 +305,9 @@ export default function LeadQualifierLeads() {
                         type="button"
                         onClick={refreshLeads}
                         disabled={refreshing}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/5 hover:bg-black/10 text-xs font-bold text-[var(--text-secondary)] transition-all disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/5 hover:bg-black/10 text-xs font-bold text-[var(--text-secondary)] disabled:opacity-50"
                     >
-                        <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                        <FiRefreshCw className="w-3.5 h-3.5" />
                         {refreshing ? 'Refreshing…' : 'Refresh'}
                     </button>
                 </div>
@@ -317,7 +317,7 @@ export default function LeadQualifierLeads() {
                     <button
                         type="button"
                         onClick={handleCopyAllEmails}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold"
                         title="Copy all ACTIVE emails on this page"
                     >
                         <FiMail className="w-3.5 h-3.5" />
@@ -327,7 +327,7 @@ export default function LeadQualifierLeads() {
                     <button
                         type="button"
                         onClick={handleCopyPrimaryNumbers}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold"
                         title="Copy primary phone numbers"
                     >
                         <FiPhone className="w-3.5 h-3.5" />
@@ -337,7 +337,7 @@ export default function LeadQualifierLeads() {
                     <button
                         type="button"
                         onClick={handleCopySecondaryNumbers}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-emerald-500 hover:text-white text-[var(--text-secondary)] text-xs font-bold"
                         title="Copy secondary phone numbers"
                     >
                         <FiPhone className="w-3.5 h-3.5" />
@@ -347,7 +347,7 @@ export default function LeadQualifierLeads() {
                     <button
                         type="button"
                         onClick={handleOpenBulkMark}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-orange-500 hover:text-white text-orange-500 text-xs font-bold transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 hover:bg-orange-500 hover:text-white text-orange-500 text-xs font-bold"
                         title="Mark all pending leads on this page as REACHED"
                     >
                         <FiCheckCircle className="w-3.5 h-3.5" />
@@ -377,14 +377,14 @@ export default function LeadQualifierLeads() {
 
             {/* ── Fetch Error ── */}
             {error && !loading && (
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-between animate-fadeIn">
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <FiAlertCircle className="w-5 h-5 flex-shrink-0" />
                         <span className="text-sm font-semibold">{error}</span>
                     </div>
                     <button
                         onClick={refreshLeads}
-                        className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20 transition-all"
+                        className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20"
                     >
                         Retry
                     </button>
@@ -407,7 +407,7 @@ export default function LeadQualifierLeads() {
                         <tbody className="divide-y divide-black/10 text-xs">
                             {/* Loading skeletons */}
                             {loading && Array.from({ length: 6 }).map((_, i) => (
-                                <tr key={`sk-${i}`} className="animate-pulse">
+                                <tr key={`sk-${i}`}>
                                     {Array.from({ length: 5 }).map((__, j) => (
                                         <td key={j} className="px-5 py-4">
                                             <div className="h-3 rounded bg-[var(--bg-tertiary)]" />
@@ -559,10 +559,10 @@ export default function LeadQualifierLeads() {
             {isBulkMarkModalOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
                     <div
-                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/60"
                         onClick={() => !isBulkUpdating && setIsBulkMarkModalOpen(false)}
                     />
-                    <div className="relative bg-[var(--bg-secondary)] border border-black/10 rounded-2xl shadow-2xl w-full max-w-md p-6 animate-fadeIn space-y-4">
+                    <div className="relative bg-[var(--bg-secondary)] border border-black/10 rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
                         <div className="flex items-center justify-center w-14 h-14 mx-auto bg-orange-500/10 text-orange-500 rounded-2xl">
                             <FiCheckCircle className="w-7 h-7" />
                         </div>
@@ -582,18 +582,18 @@ export default function LeadQualifierLeads() {
                             <button
                                 onClick={() => setIsBulkMarkModalOpen(false)}
                                 disabled={isBulkUpdating}
-                                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider bg-black/5 hover:bg-black/10 text-[var(--text-primary)] transition-all disabled:opacity-50"
+                                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider bg-black/5 hover:bg-black/10 text-[var(--text-primary)] disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmBulkMark}
                                 disabled={isBulkUpdating}
-                                className="flex-[2] py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/30 transition-all disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="flex-[2] py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-orange-500 hover:bg-orange-600 text-white shadow-md disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isBulkUpdating ? (
                                     <>
-                                        <FiRefreshCw className="w-4 h-4 animate-spin" />
+                                        <FiRefreshCw className="w-4 h-4" />
                                         Updating…
                                     </>
                                 ) : (
@@ -604,15 +604,6 @@ export default function LeadQualifierLeads() {
                     </div>
                 </div>
             )}
-
-            <style dangerouslySetInnerHTML={{
-                __html: `
-                .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
-                .animate-slideUp { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-                @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-                @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-                `
-            }} />
         </div>
     );
 }

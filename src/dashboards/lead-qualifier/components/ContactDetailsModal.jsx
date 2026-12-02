@@ -10,12 +10,12 @@ const ContactDetailsModal = memo(({
     if (!isOpen || !selectedLead) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center p-4 overflow-y-auto">
-            <div className="bg-[var(--bg-secondary)] border border-white/10 rounded-[32px] w-full max-w-2xl max-h-[80vh] shadow-[0_32px_128px_rgba(0,0,0,0.6)] overflow-hidden animate-slideUp flex flex-col my-auto md:my-10">
+        <div className="fixed inset-0 z-[100] flex items-start justify-center p-4 overflow-y-auto bg-black/60">
+            <div className="bg-[var(--bg-secondary)] border border-white/10 rounded-[32px] w-full max-w-2xl max-h-[80vh] shadow-xl overflow-hidden flex flex-col my-auto md:my-10">
                 <div className="p-4 pb-3 border-b border-white/5 relative bg-[var(--bg-tertiary)]/20 flex-shrink-0">
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 p-2 rounded-xl bg-[var(--bg-tertiary)]/50 hover:bg-rose-500/10 hover:text-rose-500 transition-all text-[var(--text-tertiary)]"
+                        className="absolute top-4 right-4 p-2 rounded-xl bg-[var(--bg-tertiary)]/50 hover:bg-rose-500/10 hover:text-rose-500 text-[var(--text-tertiary)]"
                     >
                         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />

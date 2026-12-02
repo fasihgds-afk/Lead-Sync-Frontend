@@ -20,7 +20,7 @@ export default function LeadQualifierDashboard() {
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
 
-  const fetchDashboardData = useCallback(async (isRefresh = false) => {
+  const fetchDashboardData = useCallback(async (isRefresh = false, resetFilters = false) => {
     try {
       if (isRefresh) {
         setRefreshing(true);
@@ -30,9 +30,10 @@ export default function LeadQualifierDashboard() {
       setError(null);
 
       let filters = {};
-      if (dateFilter === 'today') {
+      const activeFilter = resetFilters ? 'all' : dateFilter;
+      if (activeFilter === 'today') {
         filters.today = 'true';
-      } else if (dateFilter === 'custom') {
+      } else if (activeFilter === 'custom') {
         if (customFrom) filters.from = customFrom;
         if (customTo) filters.to = customTo;
       }
@@ -69,9 +70,9 @@ export default function LeadQualifierDashboard() {
   if (loading && stats.totalReceived === 0) return <SharedLoader />;
 
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-8">
       {error && (
-        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-500 text-xs font-bold animate-fadeIn">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-500 text-xs font-bold">
           ⚠ {error}
         </div>
       )}
@@ -93,7 +94,7 @@ export default function LeadQualifierDashboard() {
           </select>
 
           {dateFilter === 'custom' && (
-            <div className="flex items-center gap-2 animate-fadeIn bg-[var(--bg-tertiary)] rounded-xl px-2">
+            <div className="flex items-center gap-2 bg-[var(--bg-tertiary)] rounded-xl px-2">
               <input
                 type="date"
                 value={customFrom}
@@ -112,7 +113,7 @@ export default function LeadQualifierDashboard() {
 
           <button
             onClick={fetchDashboardData}
-            className="px-5 py-2 rounded-xl bg-[var(--accent-primary)] text-white text-sm font-bold shadow-md hover:brightness-110 active:scale-95 transition-all duration-300 flex items-center gap-2"
+            className="px-5 py-2 rounded-xl bg-[var(--accent-primary)] text-white text-sm font-bold shadow-md hover:brightness-110 flex items-center gap-2"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             Search
@@ -122,25 +123,20 @@ export default function LeadQualifierDashboard() {
 
           <button
             onClick={() => {
-              console.log('Dashboard refresh clicked');
               setDateFilter('all');
               setCustomFrom('');
               setCustomTo('');
-              // Small delay to allow state to settle before fetch
-              setTimeout(() => {
-                console.log('Fetching dashboard data after reset');
-                fetchDashboardData(true);
-              }, 100);
+              fetchDashboardData(true, true);
             }}
             disabled={refreshing}
-            className={`px-5 py-2 rounded-xl font-bold text-sm transition-all duration-300 flex items-center gap-2 border ${
+            className={`px-5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 border ${
               refreshing 
                 ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] opacity-75 cursor-not-allowed' 
-                : 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--border-primary)] active:scale-95 border-transparent hover:border-[var(--border-primary)]'
+                : 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--border-primary)] border-transparent hover:border-[var(--border-primary)]'
             }`}
             title={refreshing ? "Refreshing..." : "Reset to All Time and Refresh"}
           >
-            <svg className={`w-4 h-4 transition-colors ${refreshing ? 'animate-spin text-white' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-4 h-4 ${refreshing ? 'text-white' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
