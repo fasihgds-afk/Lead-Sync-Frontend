@@ -82,7 +82,16 @@ export default function LoginPage() {
 
             // Only Super Admin is permitted direct login without OTP verification
             if (!isSuperAdminRole(role)) {
-                throw new Error("Two-factor verification is required for this account.");
+                const targetEmail = user.email || formData.email;
+                tokenManager.savePendingVerification({
+                    token,
+                    user,
+                    expiresIn,
+                    email: targetEmail,
+                });
+                toast("Verification required. Please enter your verification code.");
+                navigate("/verify-code", { replace: true });
+                return;
             }
 
             tokenManager.saveAuthData(token, user, expiresIn, { verified: true });
@@ -366,36 +375,6 @@ export default function LoginPage() {
                     </div>
                 </div>
             </div>
-
-            {/* Animations matching home page */}
-            <style>{`
-                @keyframes float-slow {
-                    0%, 100% { transform: translateY(0px) rotate(0deg); }
-                    50% { transform: translateY(-30px) rotate(3deg); }
-                }
-                @keyframes float-delayed {
-                    0%, 100% { transform: translateY(0px) rotate(0deg); }
-                    50% { transform: translateY(-20px) rotate(-3deg); }
-                }
-                @keyframes float-medium {
-                    0%, 100% { transform: translateY(0px) scale(1); }
-                    50% { transform: translateY(-25px) scale(1.1); }
-                }
-                @keyframes fadeIn {
-                    from { opacity: 0; transform: translateY(20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                
-                .animate-float-slow { animation: float-slow 12s ease-in-out infinite; }
-                .animate-float-delayed { animation: float-delayed 15s ease-in-out infinite; }
-                .animate-float-medium { animation: float-medium 18s ease-in-out infinite; }
-                .animate-fadeIn { animation: fadeIn 0.8s ease-out forwards; }
-                
-                * {
-                    -webkit-font-smoothing: antialiased;
-                    -moz-osx-font-smoothing: grayscale;
-                }
-            `}</style>
         </div>
     );
 }

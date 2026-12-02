@@ -159,43 +159,18 @@ export default function SignupPage() {
 
     return (
         <div
-            className="min-h-screen flex flex-col pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300"
+            className="min-h-screen flex flex-col pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
             style={{ backgroundColor: isDark ? "#0f2a3f" : "#f8fafc" }}
         >
             <CosmicSpaceBackground />
-
-            {/* Dynamic Background - Matching Home Page */}
-            <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-                <div
-                    className="absolute top-[-20%] left-[-10%] w-[80%] h-[80%] rounded-full opacity-20 blur-[150px] animate-float-slow"
-                    style={{ background: "radial-gradient(circle, #0cac78 0%, transparent 70%)" }}
-                />
-                <div
-                    className="absolute bottom-[-20%] right-[-10%] w-[70%] h-[70%] rounded-full opacity-15 blur-[130px] animate-float-delayed"
-                    style={{ background: "radial-gradient(circle, #0cac78 0%, transparent 70%)" }}
-                />
-                <div
-                    className="absolute top-[40%] right-[20%] w-[40%] h-[40%] rounded-full opacity-10 blur-[100px] animate-float-medium"
-                    style={{ background: "radial-gradient(circle, #0cac78 0%, transparent 70%)" }}
-                />
-                <div
-                    className="absolute inset-0 opacity-5"
-                    style={{
-                        backgroundImage: "radial-gradient(circle at 1px 1px, #0cac78 1px, transparent 0)",
-                        backgroundSize: "40px 40px",
-                    }}
-                />
-            </div>
 
             <AuthHeader />
 
             <div className="w-full max-w-5xl mx-auto px-4 sm:px-0 relative z-10">
                 <div
-                    className="rounded-2xl shadow-2xl overflow-hidden animate-fadeIn transition-colors duration-300"
+                    className="rounded-2xl shadow-xl overflow-hidden"
                     style={{
-                        backgroundColor: isDark ? "rgba(15,42,63,0.85)" : "rgba(255,255,255,0.9)",
-                        backdropFilter: "blur(12px)",
-                        WebkitBackdropFilter: "blur(12px)",
+                        backgroundColor: isDark ? "rgba(15,42,63,0.95)" : "rgba(255,255,255,0.96)",
                         border: isDark ? "1px solid rgba(12,172,120,0.15)" : "1px solid rgba(12,172,120,0.25)",
                     }}
                 >
@@ -478,16 +453,6 @@ export default function SignupPage() {
             </div>
 
             <style>{`
-                @keyframes float-slow { 0%,100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-30px) rotate(3deg); } }
-                @keyframes float-delayed { 0%,100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(-3deg); } }
-                @keyframes float-medium { 0%,100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-25px) scale(1.1); } }
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-                .animate-float-slow { animation: float-slow 12s ease-in-out infinite; }
-                .animate-float-delayed { animation: float-delayed 15s ease-in-out infinite; }
-                .animate-float-medium { animation: float-medium 18s ease-in-out infinite; }
-                .animate-fadeIn { animation: fadeIn 0.8s ease-out forwards; }
-
                 * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
                 /* Force native <option> list to render dark in dark mode across browsers

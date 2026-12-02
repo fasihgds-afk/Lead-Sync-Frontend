@@ -204,11 +204,11 @@ class TokenManager {
     return storage.getItem(VERIFIED_KEY) === 'true';
   }
 
-  savePendingVerification({ challengeToken, email, expiresIn, resendAfter }) {
+  savePendingVerification({ challengeToken, email, expiresIn, resendAfter, token, user }) {
     this.clearAuthData();
     storage.setItem(
       PENDING_AUTH_KEY,
-      JSON.stringify({ challengeToken, email, expiresIn, resendAfter })
+      JSON.stringify({ challengeToken, email, expiresIn, resendAfter, token, user })
     );
   }
 

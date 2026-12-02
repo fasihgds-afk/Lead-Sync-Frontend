@@ -37,7 +37,7 @@ export default function VerifyCodePage() {
     }
 
     const currentPending = tokenManager.getPendingVerification();
-    if (!currentPending || !currentPending.challengeToken) {
+    if (!currentPending || (!currentPending.challengeToken && !currentPending.token)) {
       navigate("/login", { replace: true });
       return;
     }
@@ -143,6 +143,12 @@ export default function VerifyCodePage() {
       setLoading(true);
 
       try {
+        if (!pendingAuth.challengeToken) {
+          throw new Error(
+            "No OTP challenge token was issued by the backend. Please ensure the updated backend server (backend new) is running on port 5000."
+          );
+        }
+
         const response = await authAPI.verifyLoginOtp({
           challengeToken: pendingAuth.challengeToken,
           otp: code,
@@ -329,6 +335,22 @@ export default function VerifyCodePage() {
                       />
                     </svg>
                     <span className="text-xs font-medium text-red-500">{error}</span>
+                  </div>
+                </div>
+              )}
+
+              {!pendingAuth.challengeToken && !error && (
+                <div className="mb-6 animate-fadeIn">
+                  <div
+                    className="p-3.5 rounded-xl flex items-center gap-3"
+                    style={{
+                      backgroundColor: "rgba(245, 158, 11, 0.1)",
+                      border: "1px solid rgba(245, 158, 11, 0.3)",
+                    }}
+                  >
+                    <span className="text-xs font-medium text-amber-500">
+                      Running against a backend without OTP challenge support. Start the updated backend (`backend new`) on port 5000 to receive and verify email OTP codes.
+                    </span>
                   </div>
                 </div>
               )}
