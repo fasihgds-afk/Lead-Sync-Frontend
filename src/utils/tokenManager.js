@@ -9,9 +9,9 @@ const JWT_PART_COUNT = 3;
 function getStorage() {
   try {
     const test = '__tm_probe__';
-    sessionStorage.setItem(test, '1');
-    sessionStorage.removeItem(test);
-    return sessionStorage;
+    localStorage.setItem(test, '1');
+    localStorage.removeItem(test);
+    return localStorage;
   } catch {
     return {
       _store: {},

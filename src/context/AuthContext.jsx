@@ -56,13 +56,31 @@ export function AuthProvider({ children }) {
             loadAuth();
         };
 
+        const handleStorageChange = (event) => {
+            if (!event.key || ['token', 'user', 'token_expiry', 'email_verified'].includes(event.key)) {
+                loadAuth();
+                tokenManager.scheduleTimers();
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                loadAuth();
+                tokenManager.scheduleTimers();
+            }
+        };
+
         window.addEventListener('tokenExpired', handleTokenExpired);
         window.addEventListener('loginSuccess', handleLoginSuccess);
+        window.addEventListener('storage', handleStorageChange);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
         tokenManager.scheduleTimers();
 
         return () => {
             window.removeEventListener('tokenExpired', handleTokenExpired);
             window.removeEventListener('loginSuccess', handleLoginSuccess);
+            window.removeEventListener('storage', handleStorageChange);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
             tokenManager.clearTimers();
         };
     }, [loadAuth]);

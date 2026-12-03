@@ -24,7 +24,7 @@ export default function TokenStatus() {
       setVisible(true);
       // Don't auto-redirect immediately, let user see the expired message
     }
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (isPublicRoute(location.pathname)) return;
@@ -56,7 +56,7 @@ export default function TokenStatus() {
       window.removeEventListener('loginSuccess', onLoginSuccess);
       clearInterval(intervalId);
     };
-  }, [updateStatus]);
+  }, [location.pathname, updateStatus]);
 
   if (isPublicRoute(location.pathname) || !status) return null;
 
