@@ -3,22 +3,30 @@ import dataMinorAPI from '../../../api/data-minor';
 import LeadCard from '../components/LeadCard';
 import { Toast, VALID_STATUSES } from '../components/VerifierUI';
 
-// ── SessionStorage helpers ──────────────────────────────────────────────────
-const getSession = (name) => {
+// ── LocalStorage helpers ────────────────────────────────────────────────────
+const getStoredData = (name) => {
     try {
-        const raw = sessionStorage.getItem(name);
+        const raw = localStorage.getItem(name);
         return raw ? JSON.parse(raw) : null;
     } catch {
         return null;
     }
 };
 
-const setSession = (name, value) => {
-    sessionStorage.setItem(name, JSON.stringify(value));
+const setStoredData = (name, value) => {
+    try {
+        localStorage.setItem(name, JSON.stringify(value));
+    } catch {
+        // Ignore storage quota / access errors
+    }
 };
 
-const removeSession = (name) => {
-    sessionStorage.removeItem(name);
+const removeStoredData = (name) => {
+    try {
+        localStorage.removeItem(name);
+    } catch {
+        // Ignore storage access errors
+    }
 };
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -35,7 +43,7 @@ const VerifierLeads = () => {
     const [isMoving, setIsMoving] = useState(false);
     const [expandedIds, setExpandedIds] = useState(() => new Set());
     const [searchTerm, setSearchTerm] = useState('');
-    const [pendingChanges, setPendingChanges] = useState({});
+    const [pendingChanges, setPendingChanges] = useState(() => getStoredData(COOKIE_NAME) || {});
     const [processingLeads, setProcessingLeads] = useState(() => new Set());
     const [copiedEmail, setCopiedEmail] = useState(null);
     const [notification, setNotification] = useState(null);
@@ -68,18 +76,12 @@ const VerifierLeads = () => {
         }
     }, []);
 
-    // SessionStorage sync: load pending changes once on mount
-    useEffect(() => {
-        const saved = getSession(COOKIE_NAME);
-        if (saved) setPendingChanges(saved);
-    }, []);
-
-    // SessionStorage sync: persist pending changes whenever they change
+    // LocalStorage sync: persist pending changes whenever they change
     useEffect(() => {
         if (Object.keys(pendingChanges).length > 0) {
-            setSession(COOKIE_NAME, pendingChanges);
+            setStoredData(COOKIE_NAME, pendingChanges);
         } else {
-            removeSession(COOKIE_NAME);
+            removeStoredData(COOKIE_NAME);
         }
     }, [pendingChanges]);
 
