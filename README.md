@@ -17,6 +17,8 @@ A role-based Lead Management and Synchronization platform built with React + Vit
 | Icons | react-icons v5 |
 | Linting | ESLint + TypeScript ESLint |
 
+
+
 ---
 
 ## Roles & Dashboards
