@@ -28,6 +28,7 @@ export default function VerifyCodePage() {
   const [error, setError] = useState(null);
 
   const inputRefs = useRef([]);
+  const isSubmittingRef = useRef(false);
 
   // Redirect if already verified or if there is no pending verification challenge
   useEffect(() => {
@@ -61,84 +62,16 @@ export default function VerifyCodePage() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  const handleDigitChange = useCallback((index, value) => {
-    const cleaned = value.replace(/\D/g, "");
-    if (!cleaned) {
-      setDigits((prev) => {
-        const next = [...prev];
-        next[index] = "";
-        return next;
-      });
-      return;
-    }
+  const submitCode = useCallback(
+    async (code) => {
+      if (isSubmittingRef.current || !pendingAuth) return;
 
-    // Handle multi-character input (e.g., mobile autofill)
-    if (cleaned.length > 1) {
-      const chars = cleaned.slice(0, CODE_LENGTH).split("");
-      setDigits((prev) => {
-        const next = [...prev];
-        chars.forEach((char, offset) => {
-          if (index + offset < CODE_LENGTH) {
-            next[index + offset] = char;
-          }
-        });
-        return next;
-      });
-      const focusIdx = Math.min(index + chars.length, CODE_LENGTH - 1);
-      inputRefs.current[focusIdx]?.focus();
-      return;
-    }
-
-    setDigits((prev) => {
-      const next = [...prev];
-      next[index] = cleaned;
-      return next;
-    });
-
-    if (index < CODE_LENGTH - 1) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (index, e) => {
-      if (e.key === "Backspace" && !digits[index] && index > 0) {
-        inputRefs.current[index - 1]?.focus();
-      } else if (e.key === "ArrowLeft" && index > 0) {
-        inputRefs.current[index - 1]?.focus();
-      } else if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
-        inputRefs.current[index + 1]?.focus();
-      }
-    },
-    [digits]
-  );
-
-  const handlePaste = useCallback((e) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, CODE_LENGTH);
-    if (!pasted) return;
-
-    const next = Array(CODE_LENGTH).fill("");
-    pasted.split("").forEach((char, idx) => {
-      next[idx] = char;
-    });
-    setDigits(next);
-
-    const focusIdx = Math.min(pasted.length, CODE_LENGTH - 1);
-    inputRefs.current[focusIdx]?.focus();
-  }, []);
-
-  const handleSubmit = useCallback(
-    async (e) => {
-      e.preventDefault();
-      if (loading || !pendingAuth) return;
-
-      const code = digits.join("");
       if (code.length !== CODE_LENGTH) {
         setError(`Please enter the ${CODE_LENGTH}-digit verification code.`);
         return;
       }
 
+      isSubmittingRef.current = true;
       setError(null);
       setLoading(true);
 
@@ -186,10 +119,94 @@ export default function VerifyCodePage() {
         }
         setError(message);
       } finally {
+        isSubmittingRef.current = false;
         setLoading(false);
       }
     },
-    [digits, loading, pendingAuth, navigate, refreshAuth]
+    [pendingAuth, navigate, refreshAuth]
+  );
+
+  const handleDigitChange = useCallback(
+    (index, value) => {
+      const cleaned = value.replace(/\D/g, "");
+      if (!cleaned) {
+        setDigits((prev) => {
+          const next = [...prev];
+          next[index] = "";
+          return next;
+        });
+        return;
+      }
+
+      const next = [...digits];
+
+      // Handle multi-character input (e.g., mobile autofill)
+      if (cleaned.length > 1) {
+        const chars = cleaned.slice(0, CODE_LENGTH).split("");
+        chars.forEach((char, offset) => {
+          if (index + offset < CODE_LENGTH) {
+            next[index + offset] = char;
+          }
+        });
+        setDigits(next);
+        const focusIdx = Math.min(index + chars.length, CODE_LENGTH - 1);
+        inputRefs.current[focusIdx]?.focus();
+      } else {
+        next[index] = cleaned;
+        setDigits(next);
+        if (index < CODE_LENGTH - 1) {
+          inputRefs.current[index + 1]?.focus();
+        }
+      }
+
+      if (next.every((d) => d.length === 1)) {
+        submitCode(next.join(""));
+      }
+    },
+    [digits, submitCode]
+  );
+
+  const handleKeyDown = useCallback(
+    (index, e) => {
+      if (e.key === "Backspace" && !digits[index] && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      } else if (e.key === "ArrowLeft" && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      } else if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+    },
+    [digits]
+  );
+
+  const handlePaste = useCallback(
+    (e) => {
+      e.preventDefault();
+      const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, CODE_LENGTH);
+      if (!pasted) return;
+
+      const next = Array(CODE_LENGTH).fill("");
+      pasted.split("").forEach((char, idx) => {
+        next[idx] = char;
+      });
+      setDigits(next);
+
+      const focusIdx = Math.min(pasted.length, CODE_LENGTH - 1);
+      inputRefs.current[focusIdx]?.focus();
+
+      if (pasted.length === CODE_LENGTH) {
+        submitCode(next.join(""));
+      }
+    },
+    [submitCode]
+  );
+
+  const handleSubmit = useCallback(
+    (e) => {
+      e.preventDefault();
+      submitCode(digits.join(""));
+    },
+    [digits, submitCode]
   );
 
   const handleResend = useCallback(async () => {
