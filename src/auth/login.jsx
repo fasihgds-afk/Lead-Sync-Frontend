@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { authAPI } from "../api/auth.api";
-import { getRoleBasedRedirect, isSuperAdminRole } from "../utils/roleRedirect";
 import tokenManager from "../utils/tokenManager";
 import AuthHeader from "../components/AuthHeader";
 import { useTheme } from "../context/ThemeContext";
@@ -53,7 +52,7 @@ export default function LoginPage() {
         try {
             const response = await authAPI.login(formData);
 
-            // Non-Super Admin roles receive a 2FA challenge from /api/auth/login
+            // All roles receive a 2FA challenge from /api/auth/login
             if (response?.requiresTwoFactor) {
                 if (!response.challengeToken) {
                     throw new Error("Invalid server response: missing verification challenge.");
@@ -78,32 +77,15 @@ export default function LoginPage() {
                 throw new Error("Invalid server response");
             }
 
-            const role = user.role || user.department;
-
-            // Only Super Admin is permitted direct login without OTP verification
-            if (!isSuperAdminRole(role)) {
-                const targetEmail = user.email || formData.email;
-                tokenManager.savePendingVerification({
-                    token,
-                    user,
-                    expiresIn,
-                    email: targetEmail,
-                });
-                toast("Verification required. Please enter your verification code.");
-                navigate("/verify-code", { replace: true });
-                return;
-            }
-
-            tokenManager.saveAuthData(token, user, expiresIn, { verified: true });
-
-            window.dispatchEvent(
-                new CustomEvent("loginSuccess", {
-                    detail: { message: "Login successful", user },
-                })
-            );
-
-            const redirectPath = getRoleBasedRedirect(role);
-            navigate(redirectPath, { replace: true });
+            const targetEmail = user.email || formData.email;
+            tokenManager.savePendingVerification({
+                token,
+                user,
+                expiresIn,
+                email: targetEmail,
+            });
+            toast("Verification required. Please enter your verification code.");
+            navigate("/verify-code", { replace: true });
 
         } catch (err) {
             let message = "An error occurred during login. Please try again.";

@@ -21,9 +21,7 @@ const getInitialAuthState = () => {
             tokenManager.clearAuthData();
             return { status: 'unauthenticated', user: null, isEmailVerified: false };
         }
-        const role = userData?.role || userData?.department || null;
-        const verified = isSuperAdminRole(role) || tokenManager.isEmailVerified();
-        if (!verified) {
+        if (!tokenManager.isEmailVerified()) {
             return { status: 'unauthenticated', user: null, isEmailVerified: false };
         }
         return { status: 'authenticated', user: userData, isEmailVerified: true };
@@ -103,7 +101,7 @@ export function AuthProvider({ children }) {
 
     const userRole = authState.user?.role || authState.user?.department || null;
     const isSuperAdmin = isSuperAdminRole(userRole);
-    const isEmailVerified = Boolean(authState.isEmailVerified) || isSuperAdmin;
+    const isEmailVerified = Boolean(authState.isEmailVerified);
 
     const value = useMemo(
         () => ({

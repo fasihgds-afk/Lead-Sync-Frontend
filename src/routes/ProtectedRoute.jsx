@@ -9,7 +9,7 @@ const isProd = process.env.NODE_ENV === 'production';
 const log = (...args) => { if (!isProd) console.log(...args); };
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
-    const { status, userRole, isAuthenticated, isSuperAdmin, isEmailVerified } = useAuth();
+    const { status, userRole, isAuthenticated, isEmailVerified } = useAuth();
     const navigate = useNavigate();
 
     const rolesKey = useMemo(
@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     );
 
     const hasRoleRestriction = allowedRoles.length > 0;
-    const isVerifiedAccess = isSuperAdmin || isEmailVerified;
+    const isVerifiedAccess = isEmailVerified;
     const isAuthorized = !hasRoleRestriction || hasRequiredRole(userRole, allowedRoles);
 
     const hasRedirected = useRef(false);
